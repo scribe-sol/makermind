@@ -142,7 +142,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
 .gen{display:flex;gap:8px;align-items:center;font-size:12px}.gen>em{font-style:normal;color:#b3aa9c;width:44px;flex-shrink:0}
 .gen .dots{display:flex;flex-wrap:wrap;gap:4px}
 .bot{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 5px;border-radius:6px;font:600 11px Inter;background:#2a3045;color:#efe3cf;cursor:default}
-.bot.alive{background:#1f8a52;color:#fff}.bot.dd{background:#7a2a2a}.bot.rev{outline:2px solid #e8c766}
+.bot.alive{background:#1f8a52;color:#fff}.bot.dd{background:#7a2a2a}.bot.rev{outline:2px solid #e8c766}.bot.sh{outline:2px dashed #8fb3ff}
 .hof{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.hof li{padding:9px 0;border-bottom:1px solid #2a3045}
 .hof b{color:#e8c766}.hof .g{display:block;color:#b3aa9c;font-size:12px;margin-top:2px}
 .ep{list-style:none;margin:8px 0 0;padding:0;font-size:13px;max-height:280px;overflow-y:auto}
@@ -155,7 +155,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
   <div class="arch">
     <div class="panel">
       <h3>Lineage family trees</h3>
-      <div class="keyl"><span><i class="bot alive"></i> alive</span><span><i class="bot"></i> culled</span><span><i class="bot dd"></i> hit drawdown</span><span><i class="bot rev"></i> revived from hall of fame</span><span>Hover a bot for its parent and genes</span></div>
+      <div class="keyl"><span><i class="bot alive"></i> alive</span><span><i class="bot"></i> culled</span><span><i class="bot dd"></i> hit drawdown</span><span><i class="bot rev"></i> revived from hall of fame</span><span><i class="bot sh"></i> graduated from the shadow swarm</span><span>Hover a bot for its parent and genes</span></div>
       <div class="tree" id="tree"><div class="empty">Archive loading</div></div>
     </div>
     <div class="panel">
@@ -175,6 +175,12 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
       <p class="mute" style="margin:0;font-size:14px">Every death, newest first</p>
       <ul class="ep" id="deaths"><li class="mute">Nothing yet</li></ul>
     </div>
+  </div>
+  <div class="panel" style="margin-top:22px">
+    <h3>Shadow swarm</h3>
+    <p class="mute" style="margin:0;font-size:14px">A pool of strategies that never touch real money. Every epoch each one is replayed against MIND's real recent price ticks, with a full trading fee on every trade, and scored on the worse half of the replay so a lucky stretch doesn't win. A shadow genome only takes a live slot if it beat the live winners' child in the same replay (at most 2 per epoch).</p>
+    <div class="proofsum" id="sh-sum"><div><b>…</b><span>warming up</span></div></div>
+    <p class="mute" id="sh-best" style="font-size:13px;margin:12px 0 0"></p>
   </div>
 </div></section>
 
@@ -273,9 +279,10 @@ footer{padding:30px 0;font-size:14px;color:var(--mute)}footer .wrap{display:flex
 <section id="roadmap"><div class="wrap">
   <h2>Roadmap</h2>
   <div class="rm">
-    <div><b>Done</b><p><strong>The genesis swarm.</strong> 16 bots trading MIND with 100% of creator fees. Dedicated RPC, swarm wallet and Solscan links, live trade feed, equity chart. Evolution archive with family trees, hall of fame, P&amp;L by epoch and a death log. The failsafe has fired for real: after 3 red epochs the leader halved risk and revived the best genome, and the swarm went on to its best epoch yet.</p></div>
-    <div><b>Now</b><p><strong>Swarm v2, part 1.</strong> Sandwich protection on every swarm trade. A proof page linking every fee claim and trade to Solscan, next to the signed reports. An inventory-skew gene, so a bot holding too much MIND quotes to shed it instead of bleeding through trends.</p></div>
-    <div><b>Next</b><p><strong>Swarm v2, part 2: the shadow swarm.</strong> Every epoch, thousands of strategies compete in a simulator replaying MIND's real trades, and only the winners graduate to the live 16. New signal genes for buy/sell pressure, volatility and time of day. Cross-lineage breeding, a population that grows with fees, and a weekly evolution report.</p></div>
+    <div><b>Done</b><p><strong>The genesis swarm.</strong> 16 bots trading MIND with 100% of creator fees, dedicated RPC, swarm wallet and Solscan links, live trade feed, equity chart, evolution archive. The failsafe has fired for real and the swarm went on to its best epoch yet.</p></div>
+    <div><b>Done</b><p><strong>Swarm v2, part 1.</strong> Sandwich protection on every swarm trade (sent through Jito with the DontFront marker). The <a href="#proof">proof page</a>: every fee claim and trade on Solscan, and your browser checks the dev wallet's signature. An inventory-skew gene, so a bot heavy in MIND gets keener to sell.</p></div>
+    <div><b>Now</b><p><strong>Swarm v2, part 2: the shadow swarm.</strong> 1,500 strategies replayed every epoch against MIND's real price ticks; only ones that beat the live winners' children graduate. New signal genes for volatility, buy/sell tick pressure and time of day. Live now and warming up its tape.</p></div>
+    <div><b>Next</b><p><strong>A bigger, smarter population.</strong> Cross-lineage breeding, a population that grows with fees, and a weekly evolution report.</p></div>
     <div><b>Then</b><p><strong>A leader that learns.</strong> The leader learns how much risk to take instead of following a fixed rule. Morph Liquidity for MIND. The engine open-sourced.</p></div>
     <div><b>Later</b><p><strong>Beyond our token.</strong> Opening the swarm to other coins, once the genesis swarm has proven itself.</p></div>
   </div>
@@ -359,7 +366,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sgn = (x, d = 4) => (x >= 0 ? "+" : "") + Number(x).toFixed(d);
 const tm = (t) => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-const gtxt = (g) => g ? `band ${(g.band * 100).toFixed(1)}% · size ${(g.size * 100).toFixed(0)}% · inventory cap ${(g.invCap * 100).toFixed(0)}% · reaction ${Number(g.alpha).toFixed(2)} · ${g.lean < -0.2 ? "fades moves" : g.lean > 0.2 ? "rides momentum" : "balanced"} · cooldown ${g.cooldown}${g.skew != null ? ` · inventory skew ${Number(g.skew).toFixed(2)}` : ""}` : "";
+const gtxt = (g) => g ? `band ${(g.band * 100).toFixed(1)}% · size ${(g.size * 100).toFixed(0)}% · inventory cap ${(g.invCap * 100).toFixed(0)}% · reaction ${Number(g.alpha).toFixed(2)} · ${g.lean < -0.2 ? "fades moves" : g.lean > 0.2 ? "rides momentum" : "balanced"} · cooldown ${g.cooldown}${g.skew != null ? ` · inventory skew ${Number(g.skew).toFixed(2)}` : ""}${g.volSense != null ? ` · volatility ${g.volSense > 0.2 ? "widens" : g.volSense < -0.2 ? "tightens" : "steady"} · pressure ${g.pressure > 0.2 ? "follows" : g.pressure < -0.2 ? "fades" : "ignores"} · peak ${String(Math.floor(g.peakHour)).padStart(2, "0")}:00 UTC (±${Math.round(g.dayAmp * 100)}%)` : ""}` : "";
 async function loadArchive() {
   try {
     const res = await fetch("/api/archive", { cache: "no-store" }); if (!res.ok) return;
@@ -373,8 +380,8 @@ async function loadArchive() {
       for (const b of bots) (gens[b.gen] ||= []).push(b);
       return `<div class="lin"><h4 class="${alive ? "" : "ext"}">${esc(name)} <span>${alive ? `${alive} alive` : "extinct"} · ${bots.length} ever</span></h4><div class="gens">${Object.keys(gens).sort((x, y) => x - y).map((g) => `<div class="gen"><em>Gen ${esc(g)}</em><span class="dots">${gens[g].sort((x, y) => x.id - y.id).map((b) => {
         const par = b.parent && byId[b.parent] ? `child of ${byId[b.parent].lineage} #${b.parent}` : b.parent ? `child of #${b.parent}` : "genesis bot";
-        const fate = b.alive ? "alive" : b.why === "drawdown" ? `hit drawdown ${tm(b.died)}` : b.died ? `culled ${tm(b.died)}` : "gone";
-        return `<span class="bot ${b.alive ? "alive" : b.why === "drawdown" ? "dd" : ""} ${b.revived ? "rev" : ""}" title="${esc(`#${b.id} · ${par} · ${fate}${b.pnl != null ? ` · last epoch ${sgn(b.pnl)} SOL` : ""}${b.genome ? "\n" + gtxt(b.genome) : ""}`)}">${esc(b.id)}</span>`; }).join("")}</span></div>`).join("")}</div></div>`;
+        const fate = (b.shadow ? "shadow graduate · " : "") + (b.alive ? "alive" : b.why === "drawdown" ? `hit drawdown ${tm(b.died)}` : b.died ? `culled ${tm(b.died)}` : "gone");
+        return `<span class="bot ${b.alive ? "alive" : b.why === "drawdown" ? "dd" : ""} ${b.revived ? "rev" : ""} ${b.shadow ? "sh" : ""}" title="${esc(`#${b.id} · ${par} · ${fate}${b.pnl != null ? ` · last epoch ${sgn(b.pnl)} SOL` : ""}${b.genome ? "\n" + gtxt(b.genome) : ""}`)}">${esc(b.id)}</span>`; }).join("")}</span></div>`).join("")}</div></div>`;
     }).join("") || `<div class="empty">Nothing yet</div>`;
     const hof = a.hallOfFame || [];
     if (hof.length) $("hof").innerHTML = hof.map((h, i) => `<li><b>${i + 1}. ${esc(h.lineage)}</b> · epoch ${esc(h.epoch)} · fitness ${Number(h.fitness).toFixed(4)}<span class="g">${esc(gtxt(h.genome))}</span></li>`).join("");
@@ -382,6 +389,11 @@ async function loadArchive() {
     if (eps.length) $("ep").innerHTML = eps.map((e) => `<li><span>Epoch ${esc(e.epoch)}</span><span class="${e.pnl >= 0 ? "up" : "dn"}">${sgn(e.pnl)}</span><span>${e.best ? `Best ${esc(e.best.lineage)} #${esc(e.best.id)}` : ""}${e.died?.length ? ` · culled ${e.died.map((d) => `${esc(d.lineage)} #${esc(d.id)}`).join(", ")}` : ""}${e.revived ? ` · revived ${esc(e.revived)}` : ""}</span></li>`).join("");
     const dead = a.bots.filter((b) => b.died).sort((x, y) => y.died - x.died);
     if (dead.length) $("deaths").innerHTML = dead.map((b) => `<li><span>${esc(tm(b.died).split(", ").pop())}</span><span class="${b.why === "drawdown" ? "dn" : ""}">${b.why === "drawdown" ? "drawdown" : "culled"}</span><span>${esc(b.lineage)} #${esc(b.id)} · gen ${esc(b.gen)}${b.pnl != null ? ` · ${sgn(b.pnl)} SOL` : ""}</span></li>`).join("");
+    const sh = a.shadow, shGrad = a.bots.filter((b) => b.shadow), shAlive = shGrad.filter((b) => b.alive).length;
+    if (sh) {
+      $("sh-sum").innerHTML = `<div><b>${Number(sh.pool).toLocaleString()}</b><span>strategies in the shadow pool</span></div><div><b>${Number(sh.tested).toLocaleString()}</b><span>replayed last epoch</span></div><div><b>${sh.graduated}</b><span>graduated to the live swarm</span></div><div><b>${shAlive}</b><span>graduates alive now</span></div>`;
+      if (sh.best) $("sh-best").textContent = `Best in the last replay: a ${sh.best.lineage} genome, ${sgn(sh.best.fit)} replay score over ${sh.best.trades} trades. ${gtxt(sh.best.genome)}.`;
+    } else $("sh-sum").innerHTML = `<div><b>Warming up</b><span>the shadow swarm starts once the keeper has an hour of price ticks</span></div>`;
     const alive = a.bots.filter((b) => b.alive).length;
     $("a-sub").textContent = `${a.bots.length} bots have lived in the swarm so far, ${alive} alive now, across ${Object.keys(lins).length} lineages. ${a.totals?.deaths ?? 0} deaths, ${a.totals?.births ?? 0} births. Updated ${Math.max(0, Math.round((Date.now() - a.at) / 60000))} min ago.`;
   } catch {}
