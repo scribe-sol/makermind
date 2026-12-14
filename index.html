@@ -32,7 +32,7 @@ nav .links{display:flex;gap:20px;margin-left:auto;font-size:15px}nav .links a{te
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="logo.webp" alt="">MakerMind</a>
-  <div class="links"><a href="#dashboard">Dashboard</a><a href="#archive">Archive</a><a href="#how">How it works</a><a href="#docs">Docs</a><a href="#roadmap">Roadmap</a></div>
+  <div class="links"><a href="#dashboard">Dashboard</a><a href="#archive">Archive</a><a href="#proof">Proof</a><a href="#how">How it works</a><a href="#docs">Docs</a><a href="#roadmap">Roadmap</a></div>
   <span class="pill" id="status"><i></i><span>Waiting for launch</span></span>
 </div></nav>
 
@@ -176,6 +176,28 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
       <ul class="ep" id="deaths"><li class="mute">Nothing yet</li></ul>
     </div>
   </div>
+</div></section>
+
+<style>
+#proof{background:var(--card)}
+.proofsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:900px){.proofsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proofsum div{background:var(--bg);border-radius:14px;padding:16px}.proofsum b{display:block;font:600 22px Inter}.proofsum span{font-size:13px;color:#b3aa9c}
+.sigbox{background:var(--bg);border-radius:14px;padding:16px;margin-top:14px;font-size:14px;overflow-wrap:anywhere}
+.sigbox .ok{color:#3fbf7f;font-weight:600}.sigbox .bad{color:#e06a6a;font-weight:600}
+.ledger{list-style:none;margin:14px 0 0;padding:0;font-size:13px;max-height:460px;overflow-y:auto}
+.ledger li{display:grid;grid-template-columns:120px 70px 110px minmax(0,1fr) 90px;gap:8px;padding:8px 0;border-bottom:1px solid #2a3045;align-items:center}
+@media(max-width:700px){.ledger li{grid-template-columns:90px 50px 90px minmax(0,1fr)}.ledger li .sh{display:none}}
+.ledger a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh{font-size:11px;padding:2px 6px;border-radius:6px;text-align:center}.sh.on{background:#1f8a52;color:#fff}.sh.off{background:#2a3045;color:#b3aa9c}
+</style>
+<section id="proof"><div class="wrap">
+  <h2>Proof</h2>
+  <p class="mute">Don't take our word for it. Every creator-fee claim and every on-chain swarm trade is listed below with its Solana transaction, and the numbers on this site come from reports signed by the dev wallet. Your browser checks that signature itself.</p>
+  <div class="proofsum" id="p-sum"><div><b>…</b><span>loading</span></div></div>
+  <div class="sigbox" id="p-sig">Checking the latest report's signature…</div>
+  <div class="sigbox" id="p-wal"></div>
+  <ul class="ledger" id="p-led"><li class="mute">Loading the ledger…</li></ul>
 </div></section>
 
 <style>
@@ -337,7 +359,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sgn = (x, d = 4) => (x >= 0 ? "+" : "") + Number(x).toFixed(d);
 const tm = (t) => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-const gtxt = (g) => g ? `band ${(g.band * 100).toFixed(1)}% · size ${(g.size * 100).toFixed(0)}% · inventory cap ${(g.invCap * 100).toFixed(0)}% · reaction ${Number(g.alpha).toFixed(2)} · ${g.lean < -0.2 ? "fades moves" : g.lean > 0.2 ? "rides momentum" : "balanced"} · cooldown ${g.cooldown}` : "";
+const gtxt = (g) => g ? `band ${(g.band * 100).toFixed(1)}% · size ${(g.size * 100).toFixed(0)}% · inventory cap ${(g.invCap * 100).toFixed(0)}% · reaction ${Number(g.alpha).toFixed(2)} · ${g.lean < -0.2 ? "fades moves" : g.lean > 0.2 ? "rides momentum" : "balanced"} · cooldown ${g.cooldown}${g.skew != null ? ` · inventory skew ${Number(g.skew).toFixed(2)}` : ""}` : "";
 async function loadArchive() {
   try {
     const res = await fetch("/api/archive", { cache: "no-store" }); if (!res.ok) return;
@@ -365,6 +387,47 @@ async function loadArchive() {
   } catch {}
 }
 loadArchive(); setInterval(loadArchive, 60_000);
+}
+</script>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DEV = "9Zc5zJwdx7AERYbvX9KCwvehTnzWrdmAJioGLUp8SXKq";
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58(s) { let n = 0n; for (const c of s) { const i = B58.indexOf(c); if (i < 0) throw new Error("bad base58"); n = n * 58n + BigInt(i); }
+  const out = []; while (n > 0n) { out.unshift(Number(n % 256n)); n /= 256n; } for (const c of s) { if (c !== "1") break; out.unshift(0); } return new Uint8Array(out); }
+const tm = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const short = (s) => s.slice(0, 6) + "…" + s.slice(-6);
+async function verify() {
+  try {
+    const r = await fetch("/api/report?signed=1", { cache: "no-store" }); const j = await r.json();
+    if (!j.report || !j.sig) { $("p-sig").textContent = "The signed copy of the latest report isn't published yet. It appears with the keeper's next report."; return; }
+    const key = await crypto.subtle.importKey("raw", b58(DEV), { name: "Ed25519" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, b58(j.sig), new TextEncoder().encode(j.report));
+    const rep = JSON.parse(j.report);
+    $("p-sig").innerHTML = ok
+      ? `<span class="ok">Signature valid.</span> The report from ${esc(tm(rep.at))} (epoch ${esc(rep.epoch)}) was signed by the dev wallet <a href="https://solscan.io/account/${DEV}" target="_blank" rel="noopener">${short(DEV)}</a>. Checked just now in your browser with Ed25519. Signature: <code>${esc(short(j.sig))}</code>`
+      : `<span class="bad">Signature check failed.</span> The latest report does not match the dev wallet's signature.`;
+  } catch (e) { $("p-sig").textContent = "Your browser can't check Ed25519 signatures (try a current Chrome, Firefox or Safari). The site's server checks every report before accepting it."; }
+}
+async function ledger() {
+  try {
+    const [rr, ar] = await Promise.all([fetch("/api/report", { cache: "no-store" }), fetch("/api/archive", { cache: "no-store" })]);
+    const rep = await rr.json(), arc = ar.ok ? await ar.json() : {};
+    const seen = new Set(), rows = [];
+    for (const x of [...(arc.ledger || []), ...(rep.feed || [])]) if (x.sig && !seen.has(x.sig)) { seen.add(x.sig); rows.push(x); }
+    rows.sort((a, b) => b.at - a.at);
+    const claims = rows.filter((x) => x.kind === "claim"), trades = rows.filter((x) => x.kind !== "claim");
+    const shielded = trades.filter((x) => x.via === "jito" || x.via === "rpc").length;
+    const sum = claims.reduce((t, x) => t + x.sol, 0);
+    $("p-sum").innerHTML = `<div><b>${claims.length}</b><span>fee claims on record</span></div><div><b>${sum.toFixed(4)} SOL</b><span>claimed, all sent to the swarm</span></div><div><b>${trades.length}</b><span>on-chain swarm trades</span></div><div><b>${shielded}</b><span>trades sent with sandwich protection</span></div>`;
+    if (rep.dev && rep.swarm && rep.mint) $("p-wal").innerHTML = `Dev wallet (fees are claimed here) <a href="https://solscan.io/account/${esc(rep.dev)}" target="_blank" rel="noopener">${esc(short(rep.dev))}</a> · Swarm wallet (all trading) <a href="https://solscan.io/account/${esc(rep.swarm)}" target="_blank" rel="noopener">${esc(short(rep.swarm))}</a> · Coin <a href="https://solscan.io/token/${esc(rep.mint)}" target="_blank" rel="noopener">${esc(short(rep.mint))}</a>`;
+    $("p-led").innerHTML = rows.map((x) => `<li><span>${esc(tm(x.at))}</span><span class="${x.kind === "sell" ? "dn" : x.kind === "buy" ? "up" : ""}">${esc(x.kind)}</span><span>${Number(x.sol).toFixed(4)} SOL</span><a href="https://solscan.io/tx/${esc(x.sig)}" target="_blank" rel="noopener">${esc(short(x.sig))}</a><span class="sh ${x.kind === "claim" ? "" : x.via === "jito" || x.via === "rpc" ? "on" : "off"}">${x.kind === "claim" ? "" : x.via === "jito" || x.via === "rpc" ? "protected" : "before v2"}</span></li>`).join("") || `<li class="mute">Nothing yet</li>`;
+  } catch {}
+}
+verify(); ledger(); setInterval(ledger, 60_000); setInterval(verify, 300_000);
 }
 </script>
 </body>
