@@ -142,7 +142,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
 <section id="how"><div class="wrap">
   <h2>How it works</h2>
   <div class="steps">
-    <div class="step"><b>1</b><h3>Fees in</h3><p>Every few minutes the keeper claims the token's pump.fun creator fees and sends them to the swarm wallet. Fitter bots get a bigger share.</p></div>
+    <div class="step"><b>1</b><h3>Fees in</h3><p>Every few minutes the keeper claims the token's Raydium LaunchLab creator fees and sends all of them to the swarm wallet. Fitter bots get a bigger share.</p></div>
     <div class="step"><b>2</b><h3>Bots decide</h3><p>Each of the 16 bots reads the price through its own genome and decides whether to buy, sell or wait.</p></div>
     <div class="step"><b>3</b><h3>The leader nets</h3><p>Opposite orders between bots are matched internally at the market price. Only the leftover goes on-chain, as one trade.</p></div>
     <div class="step"><b>4</b><h3>Selection</h3><p>At the end of each epoch the bottom 4 die and the top 4 breed children with small mutations. Their capital is recycled.</p></div>
@@ -178,14 +178,14 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
       <h3>Guardrails</h3>
       <ul>
         <li>The swarm trades only creator fees it has earned. The dev wallet claims fees and forwards SOL; it never trades or sells the dev bag.</li>
-        <li>No single on-chain trade over 0.5 SOL or 15% of the swarm's SOL.</li>
+        <li>No single on-chain trade over 0.5 SOL. Below that cap a trade can use all of the swarm's SOL, apart from a 0.005 SOL gas reserve.</li>
         <li>At most 50 SOL of on-chain volume per 24 hours.</li>
         <li>The swarm never holds more than 3% of the supply.</li>
-        <li>A 20% price move in about two minutes, or three failed trades in a row, pauses trading for 10 minutes.</li>
+        <li>A 40% price move in about two minutes, or three failed trades in a row, pauses trading for 10 minutes.</li>
         <li>Every trade is checked and simulated before it's signed.</li>
       </ul>
       <h3>Where it trades</h3>
-      <p>On the pump.fun bonding curve until the token graduates, then on PumpSwap. Trades are built through PumpPortal's local API and signed by the keeper.</p>
+      <p>On the Raydium LaunchLab bonding curve until the token graduates, then on its Raydium CPMM pool. Trades are built through PumpPortal's local API and signed by the keeper, which connects through a dedicated Helius RPC.</p>
       <h3>Transparency</h3>
       <p>The keeper publishes a report signed by the dev wallet every minute, which feeds this dashboard. Every claim and trade is on Solana and can be checked on Solscan.</p>
       <h3>Risk</h3>
