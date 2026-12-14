@@ -9,6 +9,11 @@ const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, header
 export default async (req) => {
   const store = getStore("makermind");
   if (req.method === "GET") {
+    // ?signed=1 returns the exact signed text and its signature, so anyone can verify it against the dev wallet
+    if (new URL(req.url).searchParams.get("signed")) {
+      const s = await store.get("latest-signed", { type: "text" });
+      return s ? new Response(s, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : json({ none: true });
+    }
     const r = await store.get("latest", { type: "text" });
     return r ? new Response(r, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : json({ none: true });
   }
@@ -22,6 +27,7 @@ export default async (req) => {
   const prev = await store.get("latest", { type: "json" }).catch(() => null);
   if (prev?.at && r.at <= prev.at) return json({ ok: true, stale: true });
   await store.set("latest", b.report);
+  await store.set("latest-signed", JSON.stringify({ report: b.report, sig: b.sig }));
   return json({ ok: true });
 };
 
