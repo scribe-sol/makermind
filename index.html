@@ -204,7 +204,7 @@ async function load() {
     const fresh = Date.now() - r.at < 5 * 60_000;
     $("status").className = "pill" + (fresh ? " on" : "");
     $("status").lastElementChild.textContent = fresh ? "Swarm live" : "Swarm offline";
-    $("sub").textContent = `Trading on ${r.venue === "pumpswap" ? "PumpSwap" : "the pump.fun bonding curve"}. Updated ${Math.max(0, Math.round((Date.now() - r.at) / 1000))}s ago.`;
+    $("sub").textContent = `Trading on ${r.venue === "launchlab" ? "the Raydium LaunchLab curve" : r.venue === "raydium-cpmm" ? "Raydium CPMM" : r.venue === "pumpswap" ? "PumpSwap" : "the pump.fun bonding curve"}. Updated ${Math.max(0, Math.round((Date.now() - r.at) / 1000))}s ago.`;
     $("s-epoch").textContent = r.epoch;
     $("s-fees").textContent = Number(r.totals.feesIn).toFixed(3);
     $("s-vol").textContent = Number(r.totals.volumeOnChain).toFixed(3);
