@@ -75,6 +75,19 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
 .hist i{flex:1;min-width:4px;border-radius:3px 3px 0 0;background:#7fd8a4}.hist i.neg{background:#ff8a8a;align-self:flex-start;border-radius:0 0 3px 3px}
 .empty{padding:28px 0;text-align:center;color:#b3aa9c}
 .wallets{font-size:13px;color:var(--mute);margin-top:14px;overflow-wrap:anywhere}
+.wbar{display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 22px}
+.wbar a{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px;text-decoration:none}
+.wbar a b{font-weight:600}.wbar a code{font:13px ui-monospace,Menlo,monospace;color:var(--mute)}.wbar a:hover{outline:1px solid var(--line)}
+.dash2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:22px}
+@media(max-width:900px){.dash2{grid-template-columns:minmax(0,1fr)}}
+.chart{width:100%;height:220px;display:block;margin-top:10px}
+.chart .ax{stroke:#2a3045}.chart .eq{fill:none;stroke:#7fd8a4;stroke-width:2.2}.chart .fees{fill:none;stroke:#5d7cff;stroke-width:1.6;stroke-dasharray:5 4}
+.chart text{fill:#b3aa9c;font:12px Inter}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#b3aa9c;margin-top:6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.feed{list-style:none;margin:8px 0 0;padding:0 8px 0 0;overflow-x:hidden;font-size:14px;max-height:300px;overflow-y:auto}
+.feed li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #2a3045}
+.feed .k{font-weight:600;min-width:44px}.feed .k.claim{color:#9db2ff}.feed .k.buy{color:#7fd8a4}.feed .k.sell{color:#ff8a8a}
+.feed .t{margin-left:auto;flex-shrink:0;color:#b3aa9c;font-size:12px;white-space:nowrap}.feed a{color:#9db2ff}
 </style>
 <section id="dashboard"><div class="wrap">
   <h2>Dashboard</h2>
@@ -87,6 +100,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
     <div class="stat"><b id="s-cross">0</b><span>SOL crossed between bots</span></div>
     <div class="stat"><b id="s-life">0 / 0</b><span>deaths / births</span></div>
   </div>
+  <div class="wbar" id="wbar"></div>
   <div class="dash">
     <div class="panel">
       <h3>Leaderboard</h3>
@@ -98,6 +112,19 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
       <div class="hist" id="hist"></div>
       <h3 style="margin-top:20px">Births and deaths</h3>
       <ul class="ev" id="ev"><li class="mute">Nothing yet</li></ul>
+    </div>
+  </div>
+  <div class="dash2">
+    <div class="panel">
+      <h3>Swarm equity</h3>
+      <p class="mute" style="margin:0;font-size:14px">Value of everything the swarm holds (SOL + coin at market price), sampled every 5 minutes</p>
+      <svg class="chart" id="chart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Swarm equity over time"></svg>
+      <div class="legend"><span><i style="background:#7fd8a4"></i>Equity</span><span><i style="background:#5d7cff"></i>Creator fees paid in</span><span id="eq-now"></span></div>
+    </div>
+    <div class="panel">
+      <h3>Live trade feed</h3>
+      <p class="mute" style="margin:0;font-size:14px">Every fee claim and on-chain trade, with its Solscan transaction</p>
+      <ul class="feed" id="feed"><li class="mute">Nothing yet</li></ul>
     </div>
   </div>
   <div class="wallets" id="wallets"></div>
@@ -220,6 +247,35 @@ async function load() {
     if (ev.length) $("ev").innerHTML = ev.map((e) => `<li>${e.kind === "death" ? `<span class="dn">✕</span> ${esc(e.lineage)} #${esc(e.id)} ${e.why === "drawdown" ? "hit its drawdown limit" : "was culled"}` : `<span class="up">＋</span> ${esc(e.lineage)} #${esc(e.id)} ${e.revived ? "revived from the hall of fame" : `born, generation ${esc(e.gen)}`}`}</li>`).join("");
     const link = (a) => `<a href="https://solscan.io/account/${encodeURIComponent(a)}">${esc(a)}</a>`;
     $("wallets").innerHTML = [r.mint && `Token: ${link(r.mint)}`, r.swarm && `Swarm wallet: ${link(r.swarm)}`, r.dev && `Dev wallet: ${link(r.dev)}`].filter(Boolean).join(" · ");
+    // swarm wallet bar
+    const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+    const last = (r.curve || []).slice(-1)[0];
+    $("wbar").innerHTML = [r.swarm && `<a href="https://solscan.io/account/${encodeURIComponent(r.swarm)}" target="_blank" rel="noopener"><b>Swarm wallet</b><code>${esc(short(r.swarm))}</code>${last ? `<span>${Number(last.sol).toFixed(3)} SOL</span>` : ""} ↗</a>`,
+      r.mint && `<a href="https://solscan.io/token/${encodeURIComponent(r.mint)}" target="_blank" rel="noopener"><b>Token</b><code>${esc(short(r.mint))}</code> ↗</a>`,
+      r.dev && `<a href="https://solscan.io/account/${encodeURIComponent(r.dev)}" target="_blank" rel="noopener"><b>Dev wallet</b><code>${esc(short(r.dev))}</code> ↗</a>`].filter(Boolean).join("");
+    // equity chart
+    const c = (r.curve || []).filter((x) => x && isFinite(x.eq));
+    const W = 600, H = 220, L = 46, B = 24, T = 10;
+    if (c.length >= 2) {
+      const t0 = c[0].at, t1 = c[c.length - 1].at, vals = c.flatMap((x) => [x.eq, x.fees]);
+      let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 1e-6) { hi += 0.001; lo -= 0.001; }
+      const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+      const X = (t) => L + ((t - t0) / Math.max(1, t1 - t0)) * (W - L - 6), Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+      const line = (k) => c.map((x) => `${X(x.at).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(" ");
+      const tm = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      $("chart").innerHTML = `<line class="ax" x1="${L}" y1="${H - B}" x2="${W}" y2="${H - B}"/>
+        <text x="${L - 6}" y="${Y(hi - pad) + 4}" text-anchor="end">${(hi - pad).toFixed(3)}</text><text x="${L - 6}" y="${Y(lo + pad) + 4}" text-anchor="end">${(lo + pad).toFixed(3)}</text>
+        <text x="${L}" y="${H - 6}">${tm(t0)}</text><text x="${W - 4}" y="${H - 6}" text-anchor="end">${tm(t1)}</text>
+        <polyline class="fees" points="${line("fees")}"/><polyline class="eq" points="${line("eq")}"/>`;
+      $("eq-now").textContent = `Now ${Number(c[c.length - 1].eq).toFixed(4)} SOL`;
+    } else $("chart").innerHTML = `<text x="300" y="115" text-anchor="middle">Collecting data: one point every 5 minutes</text>`;
+    // trade feed
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
+    const f = (r.feed || []).slice().reverse();
+    if (f.length) $("feed").innerHTML = f.map((e) => {
+      const what = e.kind === "claim" ? `${Number(e.sol).toFixed(4)} SOL of creator fees to the swarm` : e.kind === "buy" ? `Bought with ${Number(e.sol).toFixed(4)} SOL` : `Sold ${Number(e.tokens || 0).toLocaleString()} for ~${Number(e.sol).toFixed(4)} SOL`;
+      return `<li><span class="k ${esc(e.kind)}">${e.kind === "claim" ? "Claim" : e.kind === "buy" ? "Buy" : "Sell"}</span><span>${esc(what)}${e.who ? ` <span class="mute">· ${esc(e.who)}</span>` : ""} · <a href="https://solscan.io/tx/${encodeURIComponent(e.sig)}" target="_blank" rel="noopener">tx ↗</a></span><span class="t">${ago(e.at)}</span></li>`;
+    }).join("");
     clock();
   } catch {}
 }
