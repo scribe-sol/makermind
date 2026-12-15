@@ -22,6 +22,8 @@ nav .wrap{display:flex;align-items:center;gap:22px;height:62px}
 .logo{display:flex;align-items:center;gap:10px;font:400 24px "IM Fell English",Georgia,serif;text-decoration:none}
 .logo img{width:38px;height:34px;object-fit:cover;object-position:50% 30%;mix-blend-mode:multiply}
 nav .links{display:flex;gap:20px;margin-left:auto;font-size:15px}nav .links a{text-decoration:none;color:var(--mute)}nav .links a:hover{color:var(--ink)}
+.tag{font-size:11px;font-weight:600;background:#dfe6ff;color:#2347d4;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.alert{background:#c0392b;color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;max-width:none}.pill.off i{background:#c0392b}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--card)}
 .pill i{width:9px;height:9px;border-radius:50%;background:#b8a58a}.pill.on i{background:var(--up);animation:p 1.6s infinite}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(31,138,82,.5)}70%{box-shadow:0 0 0 9px rgba(31,138,82,0)}}
@@ -92,6 +94,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
 </style>
 <section id="dashboard"><div class="wrap">
   <h2>Dashboard</h2>
+  <p class="alert" id="alert" hidden></p>
   <p class="mute" id="sub">The swarm wakes up when the token launches. Until then this board is empty.</p>
   <div class="stats">
     <div class="stat"><b id="s-epoch">–</b><span>epoch</span></div>
@@ -105,7 +108,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
   <div class="dash">
     <div class="panel">
       <h3>Leaderboard</h3>
-      <div class="scroll"><table><thead><tr><th>#</th><th>Bot</th><th>Gen</th><th>PnL this epoch</th><th>Equity</th><th>Trades</th><th>Band</th><th>Style</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">No bots trading yet</td></tr></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Bot</th><th>Gen</th><th>PnL this epoch</th><th title="Weighted average score over the bot's last epochs (up to 6)">Record</th><th>Equity</th><th>Trades</th><th>Band</th><th>Style</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">No bots trading yet</td></tr></tbody></table></div>
     </div>
     <div class="panel">
       <h3>Evolution</h3>
@@ -229,7 +232,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
     <div class="step"><b>1</b><h3>Fees in</h3><p>Every few minutes the keeper claims the token's Raydium LaunchLab creator fees and sends all of them to the swarm wallet. Fitter bots get a bigger share.</p></div>
     <div class="step"><b>2</b><h3>Bots decide</h3><p>Each bot reads the price through its own genome and decides whether to buy, sell or wait.</p></div>
     <div class="step"><b>3</b><h3>The leader nets</h3><p>Opposite orders between bots are matched internally at the market price. Only the leftover goes on-chain, as one trade.</p></div>
-    <div class="step"><b>4</b><h3>Selection</h3><p>At the end of each epoch the bottom quarter die and the top quarter breed children with small mutations, about half of them hybrids of two lineages. Their capital is recycled, and the swarm gains a bot for every 0.05 SOL of fees claimed, up to 32.</p></div>
+    <div class="step"><b>4</b><h3>Selection</h3><p>Every bot is judged on its record: a weighted average of up to six epochs, not one noisy hour. At the end of each epoch, bots in the bottom quarter die only if they trail the median by more than the noise, and the top quarter breed children with small mutations, about half of them hybrids of two lineages. Shadow graduates trade at half size on a two-epoch probation before they can die or breed. Their capital is recycled, and the swarm gains a bot for every 0.05 SOL of fees claimed, up to 32.</p></div>
   </div>
 </div></section>
 
@@ -267,6 +270,8 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
         <li>The swarm never holds more than 3% of the supply.</li>
         <li>A 40% price move in about two minutes, or three failed trades in a row, pauses trading for 10 minutes.</li>
         <li>Every trade is checked and simulated before it's signed.</li>
+        <li>Kill switch: a message signed by the dev wallet pauses every swarm trade and fee claim within about 20 seconds. The keeper checks the signature itself, so the website alone can't pause or resume it. While paused, the epoch clock stops.</li>
+        <li>A new keeper build runs a test epoch on a copy of the live swarm and checks the books balance before it trades. If the keeper crashes, it restarts on its own.</li>
       </ul>
       <h3>Where it trades</h3>
       <p>On the Raydium LaunchLab bonding curve until the token graduates, then on its Raydium CPMM pool. Trades are built through PumpPortal's local API and signed by the keeper, which connects through a dedicated Helius RPC.</p>
@@ -291,8 +296,8 @@ footer{padding:30px 0;font-size:14px;color:var(--mute)}footer .wrap{display:flex
     <div><b>Done</b><p><strong>Swarm v2, part 1.</strong> Sandwich protection on every swarm trade (sent through Jito with the DontFront marker). The <a href="#proof">proof page</a>: every fee claim and trade on Solscan, and your browser checks the dev wallet's signature. An inventory-skew gene, so a bot heavy in MIND gets keener to sell.</p></div>
     <div><b>Done</b><p><strong>Swarm v2, part 2: the shadow swarm.</strong> 1,500 strategies replayed every epoch against MIND's real price ticks with a full fee on every trade; only ones that beat the live winners' children graduate. New signal genes for volatility, buy/sell tick pressure and time of day.</p></div>
     <div><b>Done</b><p><strong>A bigger, smarter population.</strong> About half of each epoch's children are hybrids bred across two lineages. The population grows by one bot for every 0.05 SOL of creator fees claimed (at most 2 per epoch, up to 32). A weekly evolution report in the archive.</p></div>
-    <div><b>Now</b><p><strong>A leader that learns.</strong> At the end of every epoch the leader replays the epoch it just traded at four risk levels (25%, 50%, 75%, 100%) on the real ticks, and learns which suits calm, normal and wild markets. The three-losses failsafe stays.</p></div>
-    <div><b>Next</b><p><strong>Swarm v3, part 1: honest selection, safer ops.</strong> Bots scored over several epochs, not one hour, and culled only when the gap is bigger than the noise. Shadow graduates get a two-epoch probation. The keeper moves to an always-on server with a remote kill switch, a keeper-down alert and staged deploys.</p></div>
+    <div><b>Done</b><p><strong>A leader that learns.</strong> At the end of every epoch the leader replays the epoch it just traded at four risk levels (25%, 50%, 75%, 100%) on the real ticks, and learns which suits calm, normal and wild markets. The three-losses failsafe stays.</p></div>
+    <div><b>Now</b><p><strong>Swarm v3, part 1: honest selection, safer ops.</strong> Live: bots scored over up to six epochs, not one hour, and culled only when the gap is bigger than the noise. Shadow graduates on a two-epoch probation at half size. A kill switch only the dev wallet can sign, a keeper-down alert on this page, a self-check before every new build trades, and automatic restarts. Still to come: moving the keeper to an always-on server.</p></div>
     <div><b>Then</b><p><strong>Swarm v3, part 2: cheaper, more diverse, harder to bully.</strong> Every bot counts the priority fee and Jito tip in its decisions and score, with a minimum trade size that keeps fixed costs under 1%. A diversity guard: a minimum number of living lineages and a cap on children per parent. A toxic-flow shield: big one-way sells widen the bands and stop the buying, and the swarm sells down when inventory and trend both point the wrong way.</p></div>
     <div><b>Then</b><p><strong>Swarm v3, part 3: harder to read, better informed.</strong> Genomes published with a delay and trade timing jittered, so the swarm can't be baited. Genes that read on-chain order flow, not only price. The compliance line written into code and onto this site: no on-chain self-trading, ever, and internally crossed volume always reported apart from on-chain volume.</p></div>
     <div><b>Later</b><p><strong>Beyond our token.</strong> The engine open-sourced, and the swarm opened to other coins once the genesis swarm has proven itself.</p></div>
@@ -317,17 +322,21 @@ async function load() {
     if (!res.ok) return;
     const j = await res.json(); if (!j || !j.agents) return;
     r = j;
-    const fresh = Date.now() - r.at < 5 * 60_000;
-    $("status").className = "pill" + (fresh ? " on" : "");
-    $("status").lastElementChild.textContent = fresh ? "Swarm live" : "Swarm offline";
-    $("sub").textContent = `Trading on ${r.venue === "launchlab" ? "the Raydium LaunchLab curve" : r.venue === "raydium-cpmm" ? "Raydium CPMM" : r.venue === "pumpswap" ? "PumpSwap" : "the pump.fun bonding curve"}. Updated ${Math.max(0, Math.round((Date.now() - r.at) / 1000))}s ago.`;
+    const fresh = Date.now() - r.at < 3 * 60_000;
+    $("status").className = "pill" + (fresh && !r.halted ? " on" : " off");
+    $("status").lastElementChild.textContent = !fresh ? "Keeper offline" : r.halted ? "Swarm paused" : "Swarm live";
+    const alertBox = $("alert");
+    if (!fresh) { alertBox.hidden = false; alertBox.textContent = `Keeper offline: no report since ${new Date(r.at).toLocaleString()}. The swarm isn't trading until it's back.`; }
+    else if (r.halted) { alertBox.hidden = false; alertBox.textContent = `Swarm paused ${r.halted.by === "dev" ? "by the dev wallet's kill switch" : r.halted.by === "file" ? "from the keeper PC" : "by the keeper's self-check"} since ${new Date(r.halted.at).toLocaleString()}. ${r.halted.reason || ""} No trades or claims until it's resumed.`; }
+    else alertBox.hidden = true;
+    $("sub").textContent = `${r.halted ? "Paused. Market:" : "Trading on"} ${r.venue === "launchlab" ? "the Raydium LaunchLab curve" : r.venue === "raydium-cpmm" ? "Raydium CPMM" : r.venue === "pumpswap" ? "PumpSwap" : "the pump.fun bonding curve"}. Updated ${Math.max(0, Math.round((Date.now() - r.at) / 1000))}s ago.`;
     $("s-epoch").textContent = r.epoch;
     $("s-fees").textContent = Number(r.totals.feesIn).toFixed(3);
     $("s-vol").textContent = Number(r.totals.volumeOnChain).toFixed(3);
     $("s-cross").textContent = Number(r.totals.volumeCrossed).toFixed(3);
     $("s-life").textContent = `${r.totals.deaths} / ${r.totals.births}`;
-    $("rows").innerHTML = r.agents.map((a, i) => `<tr><td class="n">${i + 1}</td><td>${esc(a.lineage)} #${esc(a.id)}</td><td class="n">${esc(a.gen)}</td>
-      <td class="n ${a.pnl >= 0 ? "up" : "dn"}">${sgn(a.pnl)}</td><td class="n">${Number(a.equity).toFixed(4)}</td><td class="n">${esc(a.trades)}</td>
+    $("rows").innerHTML = r.agents.map((a, i) => `<tr><td class="n">${i + 1}</td><td>${esc(a.lineage)} #${esc(a.id)}${a.probation ? ` <span class="tag" title="Shadow graduate: half size, can't die or breed yet">probation ${esc(a.probation)}</span>` : ""}</td><td class="n">${esc(a.gen)}</td>
+      <td class="n ${a.pnl >= 0 ? "up" : "dn"}">${sgn(a.pnl)}</td><td class="n">${a.score != null ? `${(a.score * 100).toFixed(1)}%<span class="mute"> · ${esc(a.epochs)} ep</span>` : "–"}</td><td class="n">${Number(a.equity).toFixed(4)}</td><td class="n">${esc(a.trades)}</td>
       <td><span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, (a.genome.band - 0.02) / 0.23)) * 100)}%"></i></span></td>
       <td>${a.genome.lean < -0.2 ? "fades moves" : a.genome.lean > 0.2 ? "rides momentum" : "balanced"}</td></tr>`).join("");
     const h = r.history || [], max = Math.max(1e-9, ...h.map((x) => Math.abs(x.pnl)));
