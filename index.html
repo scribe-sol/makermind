@@ -268,6 +268,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
       <ul>
         <li>The swarm trades only creator fees it has earned. The dev wallet claims creator fees and forwards them to the swarm wallet. It also holds MIND's liquidity through the Morph Liquidity integration, which opens and closes its own liquidity positions; the swarm never touches the dev wallet's tokens.</li>
         <li>No single on-chain trade over 0.5 SOL. Below that cap a trade can use all of the swarm's SOL, apart from a 0.005 SOL gas reserve.</li>
+        <li>No on-chain trade is so small that its fixed costs (priority fee, Jito tip, base fee) pass 1% of it. Smaller orders aren't thrown away: same-side orders from the bots are batched for up to 15 minutes and sent as one trade once they're big enough. A batch is dropped if the bots change their minds or the price moves more than 8%.</li>
         <li>At most 50 SOL of on-chain volume per 24 hours.</li>
         <li>The swarm never holds more than 3% of the supply.</li>
         <li>A 40% price move in about two minutes, or three failed trades in a row, pauses trading for 10 minutes.</li>
