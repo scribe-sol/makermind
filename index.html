@@ -261,7 +261,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
     <div>
       <h3>Guardrails</h3>
       <ul>
-        <li>The swarm trades only creator fees it has earned. The dev wallet claims fees and forwards SOL; it never trades or sells the dev bag.</li>
+        <li>The swarm trades only creator fees it has earned. The dev wallet claims creator fees and forwards them to the swarm wallet. It also holds MIND's liquidity through the Morph Liquidity integration, which opens and closes its own liquidity positions; the swarm never touches the dev wallet's tokens.</li>
         <li>No single on-chain trade over 0.5 SOL. Below that cap a trade can use all of the swarm's SOL, apart from a 0.005 SOL gas reserve.</li>
         <li>At most 50 SOL of on-chain volume per 24 hours.</li>
         <li>The swarm never holds more than 3% of the supply.</li>
