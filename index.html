@@ -247,7 +247,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
   <div class="g">
     <div>
       <h3>The genome</h3>
-      <p>Every bot carries six genes, and nobody hand-tunes them:</p>
+      <p>Every bot carries a genome, and nobody hand-tunes it. The core genes:</p>
       <ul>
         <li><b>Band</b>: how far its signal has to move before it trades (2% to 25%)</li>
         <li><b>Size</b>: how much of its SOL or coin it uses per trade</li>
@@ -255,7 +255,9 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
         <li><b>Reaction</b>: how fast its anchor price follows the market</li>
         <li><b>Lean</b>: from fading moves (buy dips, sell pumps) to riding momentum</li>
         <li><b>Cooldown</b>: how long it waits between trades</li>
+        <li><b>Signal genes</b>: how it reacts to its own inventory, to volatility, to buy/sell tick pressure, to the time of day, and to on-chain order flow (the net SOL other traders put into or take out of the curve)</li>
       </ul>
+      <p>Genomes are published with a delay: a new bot's genes appear on this page once it has lived 3 epochs, so nobody can read the swarm in real time and trade against it. Trade timing is also jittered by a few seconds.</p>
       <h3>Fitness</h3>
       <p>A bot is scored on its return on capital for the epoch, minus a penalty for sitting heavy in the coin, plus a small bonus for volume it provided. A bot that loses 40% from its peak dies on the spot.</p>
       <h3>The leader</h3>
@@ -272,6 +274,7 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
         <li>Every trade is checked and simulated before it's signed.</li>
         <li>Kill switch: a message signed by the dev wallet pauses every swarm trade and fee claim within about 20 seconds. The keeper checks the signature itself, so the website alone can't pause or resume it. While paused, the epoch clock stops.</li>
         <li>A new keeper build runs a test epoch on a copy of the live swarm and checks the books balance before it trades. If the keeper crashes, it restarts on its own.</li>
+        <li>Compliance: no on-chain self-trading, ever. When one bot buys and another sells, the leader crosses them internally and nothing goes to the chain; that crossed volume is always reported apart from on-chain volume (both numbers are at the top of this page). The keeper also refuses an on-chain trade in the opposite direction within 60 seconds of the last one, so the swarm never round-trips.</li>
       </ul>
       <h3>Where it trades</h3>
       <p>On the Raydium LaunchLab bonding curve until the token graduates, then on its Raydium CPMM pool. Trades are built through PumpPortal's local API and signed by the keeper, which connects through a dedicated Helius RPC.</p>
@@ -299,7 +302,7 @@ footer{padding:30px 0;font-size:14px;color:var(--mute)}footer .wrap{display:flex
     <div><b>Done</b><p><strong>A leader that learns.</strong> At the end of every epoch the leader replays the epoch it just traded at four risk levels (25%, 50%, 75%, 100%) on the real ticks, and learns which suits calm, normal and wild markets. The three-losses failsafe stays.</p></div>
     <div><b>Done</b><p><strong>Swarm v3, part 1: honest selection, safer ops.</strong> Bots scored over up to six epochs, not one hour, and culled only when the gap is bigger than the noise. Shadow graduates on a two-epoch probation at half size. A kill switch only the dev wallet can sign, a keeper-down alert on this page, a self-check before every new build trades. The keeper now runs on an always-on server and restarts itself within 15 seconds of any crash.</p></div>
     <div><b>Done</b><p><strong>Swarm v3, part 2: cheaper, more diverse, harder to bully.</strong> The priority fee dropped from 0.0002 to 0.00005 SOL, cutting each trade's fixed cost by about 70%, and no on-chain trade is small enough for fixed costs to pass 1%. The shadow swarm and the leader charge every replayed trade its fixed costs too. A diversity guard: at least 4 living lineages, at most 2 children per parent each epoch. A toxic-flow shield: a sharp fall stops all buying and widens the bands for 2 minutes. We also built a sell-down rule; it lost money in backtests, so it ships switched off.</p></div>
-    <div><b>Next</b><p><strong>Swarm v3, part 3: harder to read, better informed.</strong> Genomes published with a delay and trade timing jittered, so the swarm can't be baited. Genes that read on-chain order flow, not only price. The compliance line written into code and onto this site: no on-chain self-trading, ever, and internally crossed volume always reported apart from on-chain volume.</p></div>
+    <div><b>Done</b><p><strong>Swarm v3, part 3: harder to read, better informed.</strong> A new bot's genome is sealed until it has lived 3 epochs, and trade timing is jittered by a few seconds, so nobody can read the swarm in real time and bait it. The keeper now reads on-chain order flow every tick (the net SOL other traders put into or take out of the curve) and every genome carries an order-flow gene; in simulation flow added noise rather than edge, so its weight starts at zero until MIND's real flow data shows it helps. The compliance line is in code and on this page: no on-chain self-trading, crossed volume reported apart, and no on-chain trade in the opposite direction within 60 seconds of the last one.</p></div>
     <div><b>Later</b><p><strong>Beyond our token.</strong> The engine open-sourced, and the swarm opened to other coins once the genesis swarm has proven itself.</p></div>
   </div>
 </div></section>
@@ -337,8 +340,8 @@ async function load() {
     $("s-life").textContent = `${r.totals.deaths} / ${r.totals.births}`;
     $("rows").innerHTML = r.agents.map((a, i) => `<tr><td class="n">${i + 1}</td><td>${esc(a.lineage)} #${esc(a.id)}${a.probation ? ` <span class="tag" title="Shadow graduate: half size, can't die or breed yet">probation ${esc(a.probation)}</span>` : ""}</td><td class="n">${esc(a.gen)}</td>
       <td class="n ${a.pnl >= 0 ? "up" : "dn"}">${sgn(a.pnl)}</td><td class="n">${a.score != null ? `${(a.score * 100).toFixed(1)}%<span class="mute"> · ${esc(a.epochs)} ep</span>` : "–"}</td><td class="n">${Number(a.equity).toFixed(4)}</td><td class="n">${esc(a.trades)}</td>
-      <td><span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, (a.genome.band - 0.02) / 0.23)) * 100)}%"></i></span></td>
-      <td>${a.genome.lean < -0.2 ? "fades moves" : a.genome.lean > 0.2 ? "rides momentum" : "balanced"}</td></tr>`).join("");
+      <td>${a.genome ? `<span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, (a.genome.band - 0.02) / 0.23)) * 100)}%"></i></span>` : `<span class="mute" title="Genomes are published after a delay">sealed</span>`}</td>
+      <td>${a.genome ? (a.genome.lean < -0.2 ? "fades moves" : a.genome.lean > 0.2 ? "rides momentum" : "balanced") : `<span class="mute">unseals at epoch ${esc(a.unseal)}</span>`}</td></tr>`).join("");
     const h = r.history || [], max = Math.max(1e-9, ...h.map((x) => Math.abs(x.pnl)));
     $("hist").innerHTML = h.map((x) => `<i class="${x.pnl < 0 ? "neg" : ""}" title="Epoch ${esc(x.epoch)}: ${sgn(x.pnl)} SOL" style="height:${Math.max(3, Math.abs(x.pnl) / max * 100)}%"></i>`).join("") || "";
     const ev = (r.events || []).slice(-10).reverse();
@@ -386,7 +389,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sgn = (x, d = 4) => (x >= 0 ? "+" : "") + Number(x).toFixed(d);
 const tm = (t) => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-const gtxt = (g) => g ? `band ${(g.band * 100).toFixed(1)}% · size ${(g.size * 100).toFixed(0)}% · inventory cap ${(g.invCap * 100).toFixed(0)}% · reaction ${Number(g.alpha).toFixed(2)} · ${g.lean < -0.2 ? "fades moves" : g.lean > 0.2 ? "rides momentum" : "balanced"} · cooldown ${g.cooldown}${g.skew != null ? ` · inventory skew ${Number(g.skew).toFixed(2)}` : ""}${g.volSense != null ? ` · volatility ${g.volSense > 0.2 ? "widens" : g.volSense < -0.2 ? "tightens" : "steady"} · pressure ${g.pressure > 0.2 ? "follows" : g.pressure < -0.2 ? "fades" : "ignores"} · peak ${String(Math.floor(g.peakHour)).padStart(2, "0")}:00 UTC (±${Math.round(g.dayAmp * 100)}%)` : ""}` : "";
+const gtxt = (g) => g ? `band ${(g.band * 100).toFixed(1)}% · size ${(g.size * 100).toFixed(0)}% · inventory cap ${(g.invCap * 100).toFixed(0)}% · reaction ${Number(g.alpha).toFixed(2)} · ${g.lean < -0.2 ? "fades moves" : g.lean > 0.2 ? "rides momentum" : "balanced"} · cooldown ${g.cooldown}${g.skew != null ? ` · inventory skew ${Number(g.skew).toFixed(2)}` : ""}${g.volSense != null ? ` · volatility ${g.volSense > 0.2 ? "widens" : g.volSense < -0.2 ? "tightens" : "steady"} · pressure ${g.pressure > 0.2 ? "follows" : g.pressure < -0.2 ? "fades" : "ignores"} · peak ${String(Math.floor(g.peakHour)).padStart(2, "0")}:00 UTC (±${Math.round(g.dayAmp * 100)}%)` : ""}${g.flowSense != null ? ` · order flow ${g.flowSense > 0.2 ? "follows" : g.flowSense < -0.2 ? "fades" : "ignores"}` : ""}` : "";
 async function loadArchive() {
   try {
     const res = await fetch("/api/archive", { cache: "no-store" }); if (!res.ok) return;
@@ -412,7 +415,7 @@ async function loadArchive() {
     const sh = a.shadow, shGrad = a.bots.filter((b) => b.shadow), shAlive = shGrad.filter((b) => b.alive).length;
     if (sh) {
       $("sh-sum").innerHTML = `<div><b>${Number(sh.pool).toLocaleString()}</b><span>strategies in the shadow pool</span></div><div><b>${Number(sh.tested).toLocaleString()}</b><span>replayed last epoch</span></div><div><b>${sh.graduated}</b><span>graduated to the live swarm</span></div><div><b>${shAlive}</b><span>graduates alive now</span></div>`;
-      if (sh.best) $("sh-best").textContent = `Best in the last replay: a ${sh.best.lineage} genome, ${sgn(sh.best.fit)} replay score over ${sh.best.trades} trades. ${gtxt(sh.best.genome)}.`;
+      if (sh.best) $("sh-best").textContent = `Best in the last replay: a ${sh.best.lineage} genome, ${sgn(sh.best.fit)} replay score over ${sh.best.trades} trades.${sh.best.genome ? ` ${gtxt(sh.best.genome)}.` : " Its genome is published after a delay."}`;
     } else $("sh-sum").innerHTML = `<div><b>Warming up</b><span>the shadow swarm starts once the keeper has an hour of price ticks</span></div>`;
     const w = a.weekly;
     if (w) {
