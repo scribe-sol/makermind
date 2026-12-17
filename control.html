@@ -23,6 +23,7 @@ button:disabled{opacity:.45;cursor:default}#msg{min-height:1.6em;margin-top:12px
 <main>
   <a href="/" class="mute">← makermind.fun</a>
   <h1>Kill switch</h1>
+  <p id="for" class="mute" hidden></p>
   <p class="mute">Pausing stops every swarm transaction (trades and fee claims) within about 20 seconds. Reports keep publishing and the epoch clock stops while paused, so no bot is judged on a paused hour. Only a message signed by the dev wallet works: this page asks Phantom to sign it, and the keeper checks the signature itself before it obeys.</p>
 
   <div class="card">
@@ -54,10 +55,15 @@ function b58(bytes) {
 }
 const wallet = () => window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
 const when = (t) => new Date(t).toLocaleString();
+// ?coin=<mint>: the kill switch for a partner swarm. Its signed message carries a "coin:" line so it only works for that coin.
+const COIN = (() => { const c = new URLSearchParams(location.search).get("coin"); return c && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c) ? c : null; })();
+const Q = COIN ? `?coin=${encodeURIComponent(COIN)}` : "";
+if (new URLSearchParams(location.search).get("coin") && !COIN) { $("for").hidden = false; $("for").textContent = "This link names an invalid coin, so the switch is off. Check the link."; $("connect").disabled = true; }
+if (COIN) { $("for").hidden = false; $("for").textContent = `Partner swarm for coin ${COIN}. This pauses only that swarm.`; $("pause").textContent = "Pause this swarm"; }
 
 async function status() {
   try {
-    const r = await (await fetch("/api/report", { cache: "no-store" })).json();
+    const r = await (await fetch("/api/report" + Q, { cache: "no-store" })).json();
     const age = Date.now() - r.at;
     if (r.halted) { $("state").textContent = "Paused"; $("state").className = "state off"; $("detail").textContent = `${r.halted.reason || ""} Since ${when(r.halted.at)}${r.halted.by === "file" ? " (pause.txt on the keeper PC)" : " (signed by the dev wallet)"}.`; }
     else if (age > 3 * 60_000) { $("state").textContent = "Keeper offline"; $("state").className = "state off"; $("detail").textContent = `No report since ${when(r.at)}.`; }
@@ -79,11 +85,11 @@ $("connect").onclick = async () => {
 async function send(action) {
   const w = wallet(); if (!w) return;
   const reason = $("reason").value.replace(/[\r\n]+/g, " ").trim().slice(0, 140);
-  const msg = `MakerMind control\naction: ${action}\nreason: ${action === "resume" ? "Resumed" : reason}\nat: ${Date.now()}`;
+  const msg = `MakerMind control\n${COIN ? `coin: ${COIN}\n` : ""}action: ${action}\nreason: ${action === "resume" ? "Resumed" : reason}\nat: ${Date.now()}`;
   $("pause").disabled = $("resume").disabled = true; $("msg").textContent = "Sign the message in Phantom…";
   try {
     const { signature } = await w.signMessage(new TextEncoder().encode(msg), "utf8");
-    const res = await fetch("/api/control", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ msg, sig: b58(signature) }) });
+    const res = await fetch("/api/control" + Q, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ msg, sig: b58(signature) }) });
     const j = await res.json();
     $("msg").textContent = j.ok ? (action === "pause" ? "Pause sent. The keeper picks it up within about 20 seconds." : "Resume sent. Trading restarts within about 20 seconds.") : `Not accepted: ${j.error}`;
   } catch { $("msg").textContent = "Signing cancelled."; }

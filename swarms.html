@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarms · MakerMind</title>
+<meta name="description" content="Every MakerMind swarm: evolving market maker bots, one swarm per coin. The original MIND swarm and partner swarms, each with its own live dashboard.">
+<meta property="og:image" content="/logo.webp">
+<link rel="icon" href="/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4e6d2;--ink:#171b2b;--mute:#5a5560;--acc:#2347d4;--card:#ecd9bf;--line:#d9c4a7;--up:#1f8a52;--dn:#c0392b;--night:#151a2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.4vw,44px)}h3{font-size:18px;margin:0 0 .3em}
+a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}p{max-width:68ch}.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:400 24px "IM Fell English",Georgia,serif;text-decoration:none}
+.logo img{width:38px;height:34px;object-fit:cover;object-position:50% 30%;mix-blend-mode:multiply}
+nav .links{display:flex;gap:20px;margin-left:auto;font-size:15px}nav .links a{text-decoration:none;color:var(--mute)}nav .links a:hover{color:var(--ink)}
+@media(max-width:720px){nav .links a.opt{display:none}}
+.head{padding:48px 0 12px}.head h1{font-size:clamp(40px,6vw,64px)}.head p{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:8px}
+@media(max-width:400px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sw{display:flex;flex-direction:column;background:var(--night);color:#efe3cf;border-radius:18px;padding:20px;text-decoration:none;transition:transform .15s}
+.sw:hover{transform:translateY(-2px)}
+.sw .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sw h3{font:400 26px "IM Fell English",Georgia,serif;margin:0}
+.sw .sym{font:600 13px Inter;color:#b3aa9c}
+.sw .orig{font-size:12px;color:#9db2ff;margin-top:2px}
+.badge{display:inline-block;font:600 12px Inter;border-radius:99px;padding:3px 10px;white-space:nowrap;margin-left:auto}
+.badge.paper{background:#e8c766;color:#3b2f06}.badge.live{background:var(--up);color:#fff}.badge.paused{background:var(--dn);color:#fff}.badge.off{background:#2a3045;color:#efe3cf}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+.nums div{background:#222944;border-radius:12px;padding:10px 12px}
+.nums b{display:block;font:600 19px Inter;color:#f4e6d2;font-variant-numeric:tabular-nums;line-height:1.3;overflow-wrap:anywhere}
+.nums span{font-size:12px;color:#b3aa9c}
+.up{color:#7fd8a4!important}.dn{color:#ff8a8a!important}
+.meta{font-size:13px;color:#b3aa9c;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:auto}
+.meta a{color:#9db2ff}.meta code{font:12px ui-monospace,Menlo,monospace}
+.go{font-size:14px;color:#9db2ff;margin-top:10px}
+.emptybox{background:var(--card);border-radius:18px;padding:22px;margin-top:20px}
+.emptybox p{margin:0 0 8px}
+footer{padding:30px 0;font-size:14px;color:var(--mute)}footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/"><img src="logo.webp" alt="">MakerMind</a>
+  <div class="links"><a class="opt" href="/#dashboard">MIND dashboard</a><a href="/#partners">Get a swarm</a></div>
+</div></nav>
+
+<header class="head"><div class="wrap">
+  <h1>Swarms</h1>
+  <p class="mute">One evolving swarm of market maker bots per coin. MIND's swarm came first; every other swarm here runs the same engine for its own coin, from its own swarm wallet, with its own live dashboard. New swarms run on paper first, so everyone can watch them before any real money goes in.</p>
+</div></header>
+
+<section style="padding-top:12px"><div class="wrap">
+  <div class="grid" id="grid"><div class="sw"><span class="mute">Loading swarms…</span></div></div>
+  <div class="emptybox" id="empty" hidden>
+    <p><b>No partner swarms yet.</b> MIND's swarm is the only one running for now.</p>
+    <p class="mute">Want one for your coin? <a href="/#partners">Here's how it works</a>, then DM <a href="https://x.com/MakerMindSol" target="_blank" rel="noopener">@MakerMindSol</a> on X.</p>
+  </div>
+  <p class="mute" style="font-size:14px;margin-top:22px">Swarms can lose money, on paper or live. They add two-sided trading; they can't stop a price from falling. Not financial advice.</p>
+</div></section>
+
+<footer><div class="wrap"><span><a href="/">MakerMind · makermind.fun</a></span><span>Not financial advice</span></div></footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (x, d) => { const n = Number(x); return isFinite(n) ? n.toFixed(d) : "–"; };
+const isKey = (s) => typeof s === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+const short = (a) => `${String(a).slice(0, 4)}…${String(a).slice(-4)}`;
+const age = (t) => { const s = Math.round((Date.now() - Number(t)) / 1000); return !isFinite(s) ? "–" : s < 60 ? `${Math.max(0, s)}s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`; };
+const getJson = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch { return null; } };
+
+// Headline numbers from a report (same fields for MIND and partners).
+function headline(r) {
+  if (!r || !Array.isArray(r.agents)) return null;
+  const last = (r.curve || []).filter((x) => x && isFinite(x.eq)).slice(-1)[0];
+  const eq = last ? Number(last.eq) : null, sent = last && isFinite(last.fees) ? Number(last.fees) : Number(r.totals?.feesIn);
+  const trades = r.totals?.trades ?? r.agents.reduce((t, a) => t + (Number(a.trades) || 0), 0);
+  return { bots: r.agents.length, epoch: r.epoch ?? "–", eq, pnl: eq != null && isFinite(sent) ? eq - sent : null, trades, at: r.at, halted: !!r.halted, fresh: Date.now() - r.at < 3 * 60_000 };
+}
+function card({ href, name, sym, badge, badgeText, orig, swarm, mint, h, paper }) {
+  const nums = h ? `<div class="nums">
+      <div><b>${esc(h.bots)}</b><span>bots</span></div>
+      <div><b>${esc(h.epoch)}</b><span>epoch</span></div>
+      <div><b>${esc(Number(h.trades).toLocaleString())}</b><span>${paper ? "paper trades" : "trades"}</span></div>
+      <div><b>${h.eq != null ? esc(num(h.eq, 3)) : "–"}</b><span>equity, SOL${paper ? " (paper)" : ""}</span></div>
+      <div><b class="${h.pnl == null ? "" : h.pnl >= 0 ? "up" : "dn"}">${h.pnl != null ? `${h.pnl >= 0 ? "+" : ""}${esc(num(h.pnl, 3))}` : "–"}</b><span>swarm PnL, SOL</span></div>
+      <div><b>${esc(age(h.at))}</b><span>last update</span></div></div>`
+    : `<div class="nums"><div style="grid-column:1/-1"><b>Waiting</b><span>no report from this swarm yet</span></div></div>`;
+  return `<a class="sw" href="${esc(href)}">
+    <div class="top"><h3>${esc(name)}</h3><span class="sym">${esc(sym)}</span><span class="badge ${esc(badge)}">${esc(badgeText)}</span></div>
+    ${orig ? `<div class="orig">${esc(orig)}</div>` : ""}
+    ${nums}
+    <div class="meta">${isKey(swarm) ? `<span>Swarm wallet <code>${esc(short(swarm))}</code></span>` : ""}${isKey(mint) ? `<span>Coin <code>${esc(short(mint))}</code></span>` : ""}</div>
+    <div class="go">Open dashboard →</div></a>`;
+}
+async function load() {
+  const [mind, reg] = await Promise.all([getJson("/api/report"), getJson("/api/registry")]);
+  const cards = [];
+  // MIND first: the original swarm
+  const mh = headline(mind);
+  const mState = !mh ? ["off", "Not reporting"] : !mh.fresh ? ["off", "Offline"] : mh.halted ? ["paused", "Paused"] : ["live", "Live"];
+  cards.push(card({ href: "/#dashboard", name: "MakerMind", sym: "MIND", badge: mState[0], badgeText: mState[1], orig: "The original swarm", swarm: mind?.swarm, mint: mind?.mint, h: mh, paper: false }));
+  const swarms = (reg?.swarms || []).filter((s) => s && isKey(s.mint) && isKey(s.swarm));
+  const reps = await Promise.all(swarms.map((s) => getJson(`/api/report?coin=${encodeURIComponent(s.mint)}`)));
+  swarms.forEach((s, i) => {
+    const r = reps[i] && reps[i].mint === s.mint ? reps[i] : null;
+    const st = s.status === "live" ? "live" : s.status === "paused" ? "paused" : "paper";
+    const paper = st === "paper" || (r ? r.paper !== false : false);
+    cards.push(card({ href: `/swarm.html?coin=${encodeURIComponent(s.mint)}`, name: s.name, sym: s.symbol, badge: st, badgeText: st === "live" ? "Live" : st === "paused" ? "Paused" : "Paper", swarm: s.swarm, mint: s.mint, h: headline(r), paper }));
+  });
+  $("grid").innerHTML = cards.join("");
+  $("empty").hidden = swarms.length > 0;
+}
+load(); setInterval(load, 60_000);
+}
+</script>
+</body>
+</html>

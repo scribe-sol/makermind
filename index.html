@@ -27,6 +27,7 @@ nav .links{display:flex;gap:20px;margin-left:auto;font-size:15px}nav .links a{te
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--card)}
 .pill i{width:9px;height:9px;border-radius:50%;background:#b8a58a}.pill.on i{background:var(--up);animation:p 1.6s infinite}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(31,138,82,.5)}70%{box-shadow:0 0 0 9px rgba(31,138,82,0)}}
+nav .links a,nav .pill{white-space:nowrap}@media(max-width:1060px){nav .links{gap:14px;font-size:14px}}@media(max-width:900px){nav .links a.opt{display:none}}
 @media(max-width:720px){nav .links{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -34,7 +35,7 @@ nav .links{display:flex;gap:20px;margin-left:auto;font-size:15px}nav .links a{te
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="logo.webp" alt="">MakerMind</a>
-  <div class="links"><a href="#dashboard">Dashboard</a><a href="#archive">Archive</a><a href="#proof">Proof</a><a href="#how">How it works</a><a href="#docs">Docs</a><a href="#roadmap">Roadmap</a></div>
+  <div class="links"><a href="#dashboard">Dashboard</a><a href="#archive">Archive</a><a href="#proof">Proof</a><a class="opt" href="#how">How it works</a><a class="opt" href="#docs">Docs</a><a href="#roadmap">Roadmap</a><a href="/swarms.html">Swarms</a></div>
   <span class="pill" id="status"><i></i><span>Waiting for launch</span></span>
 </div></nav>
 
@@ -237,6 +238,25 @@ th{font-size:12px;color:#b3aa9c;font-weight:600}td.n{font-variant-numeric:tabula
 </div></section>
 
 <style>
+#partners .steps .step{background:var(--card)}
+#partners .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+#partners .cta a{display:inline-block;font-weight:600;font-size:15px;text-decoration:none;border-radius:99px;padding:9px 18px}
+#partners .cta a.pri{background:var(--acc);color:#fff}#partners .cta a.sec{background:var(--card)}
+</style>
+<section id="partners"><div class="wrap">
+  <h2>Get a swarm for your coin</h2>
+  <p class="mute">The same evolving swarm that trades MIND can now run for other coins. Each coin gets its own swarm and its own public dashboard.</p>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Your swarm wallet</h3><p>Your coin gets its own swarm wallet. You, the dev, send SOL to it, for example your creator fees.</p></div>
+    <div class="step"><b>2</b><h3>Bots that evolve</h3><p>The swarm trades your coin with an evolving population of bots. They compete on every fill; each epoch the weakest die and the best breed mutated children.</p></div>
+    <div class="step"><b>3</b><h3>Paper first</h3><p>Every new swarm runs on paper first: simulated trades, no real money. Everyone can watch it on its dashboard before real money goes in.</p></div>
+    <div class="step"><b>4</b><h3>10% to MIND</h3><p>10% of everything sent to a partner swarm goes to the MIND swarm.</p></div>
+  </div>
+  <p class="mute" style="margin-top:24px">Swarms are added by the MakerMind team. To get one for your coin, DM <a href="https://x.com/MakerMindSol" target="_blank" rel="noopener">@MakerMindSol</a> on X. A swarm can lose money, on paper or live, and it can't stop a price from falling.</p>
+  <div class="cta"><a class="pri" href="/swarms.html">See all swarms</a><a class="sec" href="https://x.com/MakerMindSol" target="_blank" rel="noopener">DM @MakerMindSol</a></div>
+</div></section>
+
+<style>
 #docs .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;margin-top:20px}
 #docs h3{margin-top:10px}#docs p,#docs li{color:var(--mute);font-size:15px}
 #docs ul{padding-left:20px;margin:0}
@@ -424,7 +444,7 @@ async function loadArchive() {
     if (dead.length) $("deaths").innerHTML = dead.map((b) => `<li><span>${esc(tm(b.died).split(", ").pop())}</span><span class="${b.why === "drawdown" ? "dn" : ""}">${b.why === "drawdown" ? "drawdown" : "culled"}</span><span>${esc(b.lineage)} #${esc(b.id)} · gen ${esc(b.gen)}${b.pnl != null ? ` · ${sgn(b.pnl)} SOL` : ""}</span></li>`).join("");
     const sh = a.shadow, shGrad = a.bots.filter((b) => b.shadow), shAlive = shGrad.filter((b) => b.alive).length;
     if (sh) {
-      $("sh-sum").innerHTML = `<div><b>${Number(sh.pool).toLocaleString()}</b><span>strategies in the shadow pool</span></div><div><b>${Number(sh.tested).toLocaleString()}</b><span>replayed last epoch</span></div><div><b>${sh.graduated}</b><span>graduated to the live swarm</span></div><div><b>${shAlive}</b><span>graduates alive now</span></div>`;
+      $("sh-sum").innerHTML = `<div><b>${Number(sh.pool).toLocaleString()}</b><span>strategies in the shadow pool</span></div><div><b>${Number(sh.tested).toLocaleString()}</b><span>replayed last epoch</span></div><div><b>${esc(sh.graduated)}</b><span>graduated to the live swarm</span></div><div><b>${esc(shAlive)}</b><span>graduates alive now</span></div>`;
       if (sh.best) $("sh-best").textContent = `Best in the last replay: a ${sh.best.lineage} genome, ${sgn(sh.best.fit)} replay score over ${sh.best.trades} trades.${sh.best.genome ? ` ${gtxt(sh.best.genome)}.` : " Its genome is published after a delay."}`;
     } else $("sh-sum").innerHTML = `<div><b>Warming up</b><span>the shadow swarm starts once the keeper has an hour of price ticks</span></div>`;
     const w = a.weekly;
